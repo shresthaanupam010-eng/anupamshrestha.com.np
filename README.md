@@ -6,7 +6,7 @@ A static site (HTML, CSS and a little JavaScript), so no build step is needed.
 index.html     page content
 styles.css     design (Inter headings, Outfit body, banner blues)
 main.js        smooth scroll (Lenis), reveals, hover and scroll effects
-favicon.svg    "AS" browser-tab icon
+favicon.ico    browser-tab icon (your photo); sized PNG icons are in assets/
 assets/        photo and avatar
 ```
 
@@ -18,7 +18,7 @@ Then open http://localhost:5173
 
 ## Put it online (free)
 - **Netlify Drop:** go to https://app.netlify.com/drop and drag in a folder containing only
-  `index.html`, `styles.css`, `main.js`, `favicon.svg` and `assets/`.
+  `index.html`, `styles.css`, `main.js`, `favicon.ico` and `assets/`.
 - **GitHub Pages:** push those files to a repo, then Settings → Pages → deploy from `main`.
 - **Vercel:** run `npx vercel` in the folder.
 
