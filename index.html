@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Anupam Shrestha | Accounting, FP&amp;A &amp; AI Automation</title>
   <meta name="description" content="Anupam Shrestha keeps client books clean, builds reporting that drives decisions and automates the repetitive work, then adds the judgment AI can't. 15 months of US and Canada client accounting, ACCA Professional Level, QuickBooks and Xero Level 2 certified." />
   <meta name="author" content="Anupam Shrestha" />
@@ -20,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Outfit:wght@300..600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
   <script>document.documentElement.classList.add('js');</script>
 
   <script type="application/ld+json">
@@ -31,7 +33,6 @@
     "jobTitle": "Accounting & Finance Professional (ACCA Professional Level)",
     "image": "https://anupamshrestha.com.np/assets/anupam.jpg",
     "url": "https://anupamshrestha.com.np/",
-    "email": "mailto:shrestha.anupam010@gmail.com",
     "address": { "@type": "PostalAddress", "addressLocality": "Kathmandu", "addressCountry": "NP" },
     "sameAs": ["https://www.linkedin.com/in/anupam-shrestha/"],
     "knowsAbout": ["Bookkeeping", "Reconciliations", "Financial Reporting", "IFRS", "FP&A", "Financial Modeling", "Power BI", "QuickBooks", "Xero", "AI Automation", "Workflow Automation", "Business Strategy"],
@@ -425,11 +426,11 @@
           </ul>
 
           <div class="contact__actions">
-            <a class="btn btn--white btn--lg magnetic" href="mailto:shrestha.anupam010@gmail.com?subject=Opportunity%20for%20Anupam%20Shrestha">
+            <a class="btn btn--white btn--lg magnetic" href="https://www.linkedin.com/in/anupam-shrestha/" data-mail>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
               Email me
             </a>
-            <a class="btn btn--glass btn--lg" href="https://www.linkedin.com/in/anupam-shrestha/" target="_blank" rel="noopener">
+            <a class="btn btn--glass btn--lg" href="https://www.linkedin.com/in/anupam-shrestha/" target="_blank" rel="noopener noreferrer">
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 11-.01 5 2.5 2.5 0 01.01-5zM3 9.75h4V21H3V9.75zm7 0h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.67-1.63-2.67-1.63 0-1.88 1.27-1.88 2.59V21h-4V9.75z"/></svg>
               LinkedIn
             </a>
@@ -438,8 +439,8 @@
           <ul class="contact__list">
             <li>
               <span>Email</span>
-              <button class="copy" data-copy="shrestha.anupam010@gmail.com" aria-label="Copy email address">
-                shrestha.anupam010@gmail.com
+              <button class="copy" aria-label="Copy email address">
+                <span data-mail-text>shrestha.anupam010 [at] gmail [dot] com</span>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" stroke="currentColor" stroke-width="2"/></svg>
               </button>
             </li>
@@ -459,7 +460,7 @@
   </footer>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="main.js" defer></script>
+  <script src="assets/lenis.min.js?v=1.1.13" defer></script>
+  <script src="main.js?v=2" defer></script>
 </body>
 </html>

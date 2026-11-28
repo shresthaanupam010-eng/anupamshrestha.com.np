@@ -67,11 +67,29 @@
     const words = label.split(' ');
     const accent = +(el.dataset.accent || 0);
     el.setAttribute('aria-label', label);
-    el.innerHTML = words.map((w, i) => {
-      const cls = i >= words.length - accent ? 'w accent' : 'w';
-      return `<span class="${cls}" aria-hidden="true"><span class="wi" style="--i:${i}">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span></span>`;
-    }).join(' ');
+    el.textContent = '';
+    words.forEach((w, i) => {
+      const outer = document.createElement('span');
+      outer.className = i >= words.length - accent ? 'w accent' : 'w';
+      outer.setAttribute('aria-hidden', 'true');
+      const inner = document.createElement('span');
+      inner.className = 'wi';
+      inner.textContent = w;
+      inner.style.setProperty('--i', i);
+      outer.appendChild(inner);
+      el.appendChild(outer);
+      if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+    });
   });
+
+  /* Email is assembled here so spam bots scraping the HTML can't harvest it */
+  const mailUser = 'shrestha.anupam010';
+  const mailDomain = 'gmail.com';
+  const email = `${mailUser}@${mailDomain}`;
+  document.querySelectorAll('[data-mail]').forEach((a) => {
+    a.href = `mailto:${email}?subject=${encodeURIComponent('Opportunity for Anupam Shrestha')}`;
+  });
+  document.querySelectorAll('[data-mail-text]').forEach((s) => { s.textContent = email; });
 
   /* Index the comparison rows for a staggered entrance */
   document.querySelectorAll('.compare__row:not(.compare__row--head)').forEach((r, i) => r.style.setProperty('--r', i));
@@ -141,10 +159,10 @@
   document.querySelectorAll('.copy').forEach((btn) => {
     btn.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(btn.dataset.copy);
+        await navigator.clipboard.writeText(email);
         showToast('Email copied to clipboard');
       } catch {
-        window.location.href = `mailto:${btn.dataset.copy}`;
+        window.location.href = `mailto:${email}`;
       }
     });
   });

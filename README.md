@@ -30,3 +30,10 @@ Then open http://localhost:5173
 
 ## Updating content
 - New certification: copy one `<article class="cert">` block in `index.html`.
+- After editing `styles.css` or `main.js`, bump the `?v=` number on its link in `index.html`
+  (e.g. `main.js?v=3`) so visitors' browsers fetch the new version.
+
+## Security notes
+- A Content Security Policy in `index.html` only allows scripts from this site. If you ever add an
+  inline `<script>` or a script from another website, it will be blocked until the policy is updated.
+- The email address is assembled by `main.js` so it doesn't appear in the page source for spam bots.
