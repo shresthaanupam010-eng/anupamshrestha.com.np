@@ -443,8 +443,8 @@ html.lenis, html.lenis body { height: auto; }
 .pillar--feature, .pillar--feature:hover { box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 28px 60px -34px rgba(32,73,214,.7); }
 
 /* ---- Split-word headline reveal ---- */
-[data-split] .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .02em .12em; margin: 0 -.02em -.12em; }
-[data-split] .wi { display: inline-block; transform: translate3d(0, 108%, 0) rotate(4deg); transform-origin: 0 100%; transition: transform 1.2s var(--ease); transition-delay: calc(var(--i, 0) * 60ms); }
+[data-split] .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .02em .14em .14em; margin: -.02em -.14em -.14em; }
+[data-split] .wi { display: inline-block; padding: 0 .1em; margin: 0 -.1em; transform: translate3d(0, 108%, 0) rotate(4deg); transform-origin: 0 100%; transition: transform 1.2s var(--ease); transition-delay: calc(var(--i, 0) * 60ms); }
 [data-split].is-in .wi { transform: none; }
 .w.accent .wi { background: linear-gradient(100deg, #0177FF 0%, #3561FE 55%, #6398FE 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .contact .w.accent .wi { background: none; color: #CFE2FF; -webkit-text-fill-color: #CFE2FF; }
