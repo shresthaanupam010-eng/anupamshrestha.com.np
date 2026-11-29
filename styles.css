@@ -740,38 +740,30 @@ html:not(.js) [data-split] .wi { transform: none; }
 }
 
 /* =========================================================
-   Custom cursor (mouse / trackpad only)
+   Custom arrow pointer (mouse / trackpad only)
    ========================================================= */
-.cursor-dot, .cursor-ring { display: none; }
+.cursor-arrow, .cursor-ghost { display: none; }
 html.has-cursor, html.has-cursor * { cursor: none !important; }
 html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
-html.has-cursor .cursor-dot, html.has-cursor .cursor-ring {
+html.has-cursor .cursor-arrow, html.has-cursor .cursor-ghost {
   display: block; position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
-  border-radius: 50%; opacity: 0; will-change: transform;
+  width: 26px; height: 26px; margin: -2px 0 0 -3px; /* puts the arrow tip on the hotspot */
+  transform-origin: 3px 2px; opacity: 0; will-change: transform;
+  transition: opacity .3s;
 }
-.cursor-dot {
-  width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--royal);
-  transition: opacity .3s, width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease), background .3s;
-}
-.cursor-ring {
-  width: 38px; height: 38px; margin: -19px 0 0 -19px;
-  border: 1.5px solid rgba(43,92,246,.55); background: rgba(43,92,246,0);
-  transition: opacity .3s, width .45s var(--ease), height .45s var(--ease), margin .45s var(--ease),
-              background .35s, border-color .35s;
-}
-html.cursor-visible .cursor-dot, html.cursor-visible .cursor-ring { opacity: 1; }
+.cursor-arrow svg, .cursor-ghost svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cursor-arrow .c-fill { fill: url(#cursorGrad); transition: fill .3s; }
+.cursor-arrow .c-edge { stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; transition: stroke .3s; }
+.cursor-arrow svg { filter: drop-shadow(0 4px 8px rgba(32,73,214,.45)); }
+.cursor-ghost .c-fill { fill: #3B6FFF; }
+.cursor-ghost .c-edge { stroke: none; }
+.cursor-arrow { z-index: 10000; }
+html.cursor-visible .cursor-arrow { opacity: 1; }
+html.cursor-visible .cursor-ghost { opacity: var(--ghost-o, .2); }
+html.cursor-link .cursor-ghost, html.cursor-down .cursor-ghost { opacity: 0 !important; }
 
-/* Hovering something clickable: ring grows and fills, dot shrinks */
-html.cursor-link .cursor-ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(43,92,246,.12); border-color: rgba(43,92,246,.25); }
-html.cursor-link .cursor-dot { width: 4px; height: 4px; margin: -2px 0 0 -2px; }
-/* Hovering a card: softer, larger halo */
-html.cursor-card:not(.cursor-link) .cursor-ring { width: 54px; height: 54px; margin: -27px 0 0 -27px; border-color: rgba(43,92,246,.35); }
-
-/* Over blue surfaces: switch to white */
-html.cursor-light .cursor-dot { background: #fff; }
-html.cursor-light .cursor-ring { border-color: rgba(255,255,255,.75); }
-html.cursor-light.cursor-link .cursor-ring { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.5); }
-
-/* Click pulse */
-html.cursor-down .cursor-ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; background: rgba(43,92,246,.2); }
-html.cursor-down.cursor-light .cursor-ring { background: rgba(255,255,255,.3); }
+/* Over blue surfaces: white arrow with blue outline */
+html.cursor-light .cursor-arrow .c-fill { fill: #fff; }
+html.cursor-light .cursor-arrow .c-edge { stroke: #2B5CF6; }
+html.cursor-light .cursor-arrow svg { filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
+html.cursor-light .cursor-ghost .c-fill { fill: #fff; }

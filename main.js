@@ -272,45 +272,87 @@
     requestAnimationFrame(loop);
   }
 
-  /* Custom cursor: exact dot + a ring that glides behind it (mouse/trackpad only) */
+  /* Custom arrow pointer: exact tip, tilts with movement, ghost trail (mouse/trackpad only) */
   if (finePointer && !reduce) {
-    const dot = document.createElement('div');
-    const ring = document.createElement('div');
-    dot.className = 'cursor-dot';
-    ring.className = 'cursor-ring';
-    dot.setAttribute('aria-hidden', 'true');
-    ring.setAttribute('aria-hidden', 'true');
-    document.body.append(ring, dot);
+    const NS = 'http://www.w3.org/2000/svg';
+    const ARROW = 'M3 2 L3 20.5 L8.4 15.6 L11.9 23.2 L15.3 21.7 L11.8 14.2 L19.2 14 Z';
+    const makeArrow = (cls, withGrad) => {
+      const wrap = document.createElement('div');
+      wrap.className = cls;
+      wrap.setAttribute('aria-hidden', 'true');
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      if (withGrad) {
+        const defs = document.createElementNS(NS, 'defs');
+        const g = document.createElementNS(NS, 'linearGradient');
+        g.setAttribute('id', 'cursorGrad');
+        g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '1');
+        [['0', '#4A7BFF'], ['1', '#1F45CF']].forEach(([o, c]) => {
+          const st = document.createElementNS(NS, 'stop');
+          st.setAttribute('offset', o); st.setAttribute('stop-color', c); g.appendChild(st);
+        });
+        defs.appendChild(g); svg.appendChild(defs);
+      }
+      const fill = document.createElementNS(NS, 'path');
+      fill.setAttribute('d', ARROW); fill.setAttribute('class', 'c-fill');
+      const edge = document.createElementNS(NS, 'path');
+      edge.setAttribute('d', ARROW); edge.setAttribute('class', 'c-edge'); edge.setAttribute('fill', 'none');
+      svg.append(fill, edge);
+      wrap.appendChild(svg);
+      return wrap;
+    };
+
+    const ghosts = [0.22, 0.13, 0.07].map((o) => {
+      const el = makeArrow('cursor-ghost', false);
+      el.style.setProperty('--ghost-o', o);
+      document.body.appendChild(el);
+      return { el, x: -100, y: -100, a: 0 };
+    });
+    const arrow = makeArrow('cursor-arrow', true);
+    document.body.appendChild(arrow);
     root.classList.add('has-cursor');
 
     const LINK = 'a, button, [role="tab"], .copy, label, summary';
-    const CARD = '.spot, .process__steps li, .compare__row, .cert, .win, .trait';
     const LIGHT = '.contact__card, .role, .edu__side, .btn--primary, .pillar:hover, .hire .btn, .process__steps li.is-active .mono';
-    let mx = -100, my = -100, rx = -100, ry = -100;
+    let mx = -100, my = -100, px = -100, py = -100;
+    let tilt = 0, scale = 1, targetScale = 1, overLink = false, down = false;
 
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY;
-      dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
       root.classList.add('cursor-visible');
       const t = e.target instanceof Element ? e.target : null;
-      root.classList.toggle('cursor-link', !!(t && t.closest(LINK)));
-      root.classList.toggle('cursor-card', !!(t && t.closest(CARD)));
+      overLink = !!(t && t.closest(LINK));
+      root.classList.toggle('cursor-link', overLink);
       root.classList.toggle('cursor-light', !!(t && t.closest(LIGHT) && !t.closest('.btn--white')));
     }, { passive: true });
-    document.addEventListener('pointerleave', () => root.classList.remove('cursor-visible'));
-    document.documentElement.addEventListener('mouseleave', () => root.classList.remove('cursor-visible'));
-    window.addEventListener('blur', () => root.classList.remove('cursor-visible'));
-    window.addEventListener('pointerdown', () => root.classList.add('cursor-down'));
-    window.addEventListener('pointerup', () => root.classList.remove('cursor-down'));
+    const hide = () => root.classList.remove('cursor-visible');
+    document.documentElement.addEventListener('mouseleave', hide);
+    window.addEventListener('blur', hide);
+    window.addEventListener('pointerdown', () => { down = true; root.classList.add('cursor-down'); });
+    window.addEventListener('pointerup', () => { down = false; root.classList.remove('cursor-down'); });
 
-    const follow = () => {
-      rx += (mx - rx) * 0.18;
-      ry += (my - ry) * 0.18;
-      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-      requestAnimationFrame(follow);
+    const loop = () => {
+      // Tilt follows horizontal speed, then springs back to upright
+      const vx = mx - px, vy = my - py;
+      px = mx; py = my;
+      const targetTilt = Math.max(-28, Math.min(28, vx * 1.6 - Math.abs(vy) * 0.15));
+      tilt += (targetTilt - tilt) * 0.18;
+      // Grow with a small bounce over links, press in on click
+      targetScale = down ? 0.82 : overLink ? 1.28 : 1;
+      scale += (targetScale - scale) * 0.22;
+      arrow.style.transform = `translate3d(${mx}px, ${my}px, 0) rotate(${tilt.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      // Ghost trail glides behind at decreasing speeds
+      let lx = mx, ly = my, la = tilt;
+      ghosts.forEach((g, i) => {
+        const k = 0.32 - i * 0.07;
+        g.x += (lx - g.x) * k; g.y += (ly - g.y) * k; g.a += (la - g.a) * k;
+        g.el.style.transform = `translate3d(${g.x.toFixed(1)}px, ${g.y.toFixed(1)}px, 0) rotate(${g.a.toFixed(2)}deg) scale(${(0.92 - i * 0.08).toFixed(2)})`;
+        lx = g.x; ly = g.y; la = g.a;
+      });
+      requestAnimationFrame(loop);
     };
-    requestAnimationFrame(follow);
+    requestAnimationFrame(loop);
   }
 
   const yr = document.getElementById('year');
