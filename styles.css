@@ -738,3 +738,40 @@ html:not(.js) [data-split] .wi { transform: none; }
 @media (max-width: 1080px) {
   .nav__toggle { display: block; margin-left: 10px; flex: none; }
 }
+
+/* =========================================================
+   Custom cursor (mouse / trackpad only)
+   ========================================================= */
+.cursor-dot, .cursor-ring { display: none; }
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
+html.has-cursor .cursor-dot, html.has-cursor .cursor-ring {
+  display: block; position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+  border-radius: 50%; opacity: 0; will-change: transform;
+}
+.cursor-dot {
+  width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--royal);
+  transition: opacity .3s, width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease), background .3s;
+}
+.cursor-ring {
+  width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  border: 1.5px solid rgba(43,92,246,.55); background: rgba(43,92,246,0);
+  transition: opacity .3s, width .45s var(--ease), height .45s var(--ease), margin .45s var(--ease),
+              background .35s, border-color .35s;
+}
+html.cursor-visible .cursor-dot, html.cursor-visible .cursor-ring { opacity: 1; }
+
+/* Hovering something clickable: ring grows and fills, dot shrinks */
+html.cursor-link .cursor-ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(43,92,246,.12); border-color: rgba(43,92,246,.25); }
+html.cursor-link .cursor-dot { width: 4px; height: 4px; margin: -2px 0 0 -2px; }
+/* Hovering a card: softer, larger halo */
+html.cursor-card:not(.cursor-link) .cursor-ring { width: 54px; height: 54px; margin: -27px 0 0 -27px; border-color: rgba(43,92,246,.35); }
+
+/* Over blue surfaces: switch to white */
+html.cursor-light .cursor-dot { background: #fff; }
+html.cursor-light .cursor-ring { border-color: rgba(255,255,255,.75); }
+html.cursor-light.cursor-link .cursor-ring { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.5); }
+
+/* Click pulse */
+html.cursor-down .cursor-ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; background: rgba(43,92,246,.2); }
+html.cursor-down.cursor-light .cursor-ring { background: rgba(255,255,255,.3); }

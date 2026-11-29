@@ -272,6 +272,47 @@
     requestAnimationFrame(loop);
   }
 
+  /* Custom cursor: exact dot + a ring that glides behind it (mouse/trackpad only) */
+  if (finePointer && !reduce) {
+    const dot = document.createElement('div');
+    const ring = document.createElement('div');
+    dot.className = 'cursor-dot';
+    ring.className = 'cursor-ring';
+    dot.setAttribute('aria-hidden', 'true');
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.append(ring, dot);
+    root.classList.add('has-cursor');
+
+    const LINK = 'a, button, [role="tab"], .copy, label, summary';
+    const CARD = '.spot, .process__steps li, .compare__row, .cert, .win, .trait';
+    const LIGHT = '.contact__card, .role, .edu__side, .btn--primary, .pillar:hover, .hire .btn, .process__steps li.is-active .mono';
+    let mx = -100, my = -100, rx = -100, ry = -100;
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+      root.classList.add('cursor-visible');
+      const t = e.target instanceof Element ? e.target : null;
+      root.classList.toggle('cursor-link', !!(t && t.closest(LINK)));
+      root.classList.toggle('cursor-card', !!(t && t.closest(CARD)));
+      root.classList.toggle('cursor-light', !!(t && t.closest(LIGHT) && !t.closest('.btn--white')));
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => root.classList.remove('cursor-visible'));
+    document.documentElement.addEventListener('mouseleave', () => root.classList.remove('cursor-visible'));
+    window.addEventListener('blur', () => root.classList.remove('cursor-visible'));
+    window.addEventListener('pointerdown', () => root.classList.add('cursor-down'));
+    window.addEventListener('pointerup', () => root.classList.remove('cursor-down'));
+
+    const follow = () => {
+      rx += (mx - rx) * 0.18;
+      ry += (my - ry) * 0.18;
+      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
+  }
+
   const yr = document.getElementById('year');
   if (yr) yr.textContent = new Date().getFullYear();
 })();
