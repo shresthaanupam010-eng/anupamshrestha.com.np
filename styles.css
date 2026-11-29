@@ -742,28 +742,20 @@ html:not(.js) [data-split] .wi { transform: none; }
 /* =========================================================
    Custom arrow pointer (mouse / trackpad only)
    ========================================================= */
-.cursor-arrow, .cursor-ghost { display: none; }
+.cursor-arrow { display: none; }
 html.has-cursor, html.has-cursor * { cursor: none !important; }
 html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
-html.has-cursor .cursor-arrow, html.has-cursor .cursor-ghost {
-  display: block; position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
-  width: 26px; height: 26px; margin: -2px 0 0 -3px; /* puts the arrow tip on the hotspot */
-  transform-origin: 3px 2px; opacity: 0; will-change: transform;
-  transition: opacity .3s;
+html.has-cursor .cursor-arrow {
+  display: block; position: fixed; top: 0; left: 0; z-index: 10000; pointer-events: none;
+  width: 22px; height: 30px; margin: -2px 0 0 -2px; /* arrow tip sits on the hotspot */
+  transform-origin: 2px 2px; opacity: 0; will-change: transform; transition: opacity .3s;
 }
-.cursor-arrow svg, .cursor-ghost svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.cursor-arrow .c-fill { fill: url(#cursorGrad); transition: fill .3s; }
-.cursor-arrow .c-edge { stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; transition: stroke .3s; }
-.cursor-arrow svg { filter: drop-shadow(0 4px 8px rgba(32,73,214,.45)); }
-.cursor-ghost .c-fill { fill: #3B6FFF; }
-.cursor-ghost .c-edge { stroke: none; }
-.cursor-arrow { z-index: 10000; }
+.cursor-arrow svg { width: 100%; height: 100%; display: block; overflow: visible;
+  filter: drop-shadow(0 3px 6px rgba(20,50,200,.35)); transition: filter .3s; }
+.cursor-arrow .c-shape { fill: url(#cursorGrad); stroke: url(#cursorGrad); stroke-width: 2.4; stroke-linejoin: round; }
+.cursor-arrow .c-light { fill: #fff; stroke: #fff; stroke-width: 2.4; stroke-linejoin: round; opacity: 0; transition: opacity .3s; }
 html.cursor-visible .cursor-arrow { opacity: 1; }
-html.cursor-visible .cursor-ghost { opacity: var(--ghost-o, .2); }
-html.cursor-link .cursor-ghost, html.cursor-down .cursor-ghost { opacity: 0 !important; }
 
-/* Over blue surfaces: white arrow with blue outline */
-html.cursor-light .cursor-arrow .c-fill { fill: #fff; }
-html.cursor-light .cursor-arrow .c-edge { stroke: #2B5CF6; }
-html.cursor-light .cursor-arrow svg { filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
-html.cursor-light .cursor-ghost .c-fill { fill: #fff; }
+/* Over blue surfaces: white pointer */
+html.cursor-light .cursor-arrow .c-light { opacity: 1; }
+html.cursor-light .cursor-arrow svg { filter: drop-shadow(0 3px 8px rgba(0,0,0,.28)); }

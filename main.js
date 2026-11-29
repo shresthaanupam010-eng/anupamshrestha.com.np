@@ -272,54 +272,41 @@
     requestAnimationFrame(loop);
   }
 
-  /* Custom arrow pointer: exact tip, tilts with movement, ghost trail (mouse/trackpad only) */
+  /* Custom arrow pointer: glides after the mouse with the same eased feel as the smooth scroll */
   if (finePointer && !reduce) {
     const NS = 'http://www.w3.org/2000/svg';
-    const ARROW = 'M3 2 L3 20.5 L8.4 15.6 L11.9 23.2 L15.3 21.7 L11.8 14.2 L19.2 14 Z';
-    const makeArrow = (cls, withGrad) => {
-      const wrap = document.createElement('div');
-      wrap.className = cls;
-      wrap.setAttribute('aria-hidden', 'true');
-      const svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('viewBox', '0 0 24 24');
-      if (withGrad) {
-        const defs = document.createElementNS(NS, 'defs');
-        const g = document.createElementNS(NS, 'linearGradient');
-        g.setAttribute('id', 'cursorGrad');
-        g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '1');
-        [['0', '#4A7BFF'], ['1', '#1F45CF']].forEach(([o, c]) => {
-          const st = document.createElementNS(NS, 'stop');
-          st.setAttribute('offset', o); st.setAttribute('stop-color', c); g.appendChild(st);
-        });
-        defs.appendChild(g); svg.appendChild(defs);
-      }
-      const fill = document.createElementNS(NS, 'path');
-      fill.setAttribute('d', ARROW); fill.setAttribute('class', 'c-fill');
-      const edge = document.createElementNS(NS, 'path');
-      edge.setAttribute('d', ARROW); edge.setAttribute('class', 'c-edge'); edge.setAttribute('fill', 'none');
-      svg.append(fill, edge);
-      wrap.appendChild(svg);
-      return wrap;
-    };
-
-    const ghosts = [0.22, 0.13, 0.07].map((o) => {
-      const el = makeArrow('cursor-ghost', false);
-      el.style.setProperty('--ghost-o', o);
-      document.body.appendChild(el);
-      return { el, x: -100, y: -100, a: 0 };
+    const SHAPE = 'M2 2 L20 20.4 L9.3 20.4 L2 28 Z';
+    const arrow = document.createElement('div');
+    arrow.className = 'cursor-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 22 30');
+    const defs = document.createElementNS(NS, 'defs');
+    const grad = document.createElementNS(NS, 'linearGradient');
+    grad.setAttribute('id', 'cursorGrad');
+    grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0'); grad.setAttribute('x2', '0'); grad.setAttribute('y2', '1');
+    [['0', '#0A3CFF'], ['1', '#8DA6FF']].forEach(([o, c]) => {
+      const st = document.createElementNS(NS, 'stop');
+      st.setAttribute('offset', o); st.setAttribute('stop-color', c); grad.appendChild(st);
     });
-    const arrow = makeArrow('cursor-arrow', true);
+    defs.appendChild(grad);
+    const shape = document.createElementNS(NS, 'path');
+    shape.setAttribute('d', SHAPE); shape.setAttribute('class', 'c-shape');
+    const light = document.createElementNS(NS, 'path');
+    light.setAttribute('d', SHAPE); light.setAttribute('class', 'c-light');
+    svg.append(defs, shape, light);
+    arrow.appendChild(svg);
     document.body.appendChild(arrow);
     root.classList.add('has-cursor');
 
     const LINK = 'a, button, [role="tab"], .copy, label, summary';
     const LIGHT = '.contact__card, .role, .edu__side, .btn--primary, .pillar:hover, .hire .btn, .process__steps li.is-active .mono';
-    let mx = -100, my = -100, px = -100, py = -100;
-    let tilt = 0, scale = 1, targetScale = 1, overLink = false, down = false;
+    let mx = -100, my = -100, x = -100, y = -100, scale = 1, overLink = false, down = false, last = performance.now(), started = false;
 
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY;
+      if (!started) { x = mx; y = my; started = true; } // first appearance: no fly-in from the corner
       root.classList.add('cursor-visible');
       const t = e.target instanceof Element ? e.target : null;
       overLink = !!(t && t.closest(LINK));
@@ -329,27 +316,18 @@
     const hide = () => root.classList.remove('cursor-visible');
     document.documentElement.addEventListener('mouseleave', hide);
     window.addEventListener('blur', hide);
-    window.addEventListener('pointerdown', () => { down = true; root.classList.add('cursor-down'); });
-    window.addEventListener('pointerup', () => { down = false; root.classList.remove('cursor-down'); });
+    window.addEventListener('pointerdown', () => { down = true; });
+    window.addEventListener('pointerup', () => { down = false; });
 
-    const loop = () => {
-      // Tilt follows horizontal speed, then springs back to upright
-      const vx = mx - px, vy = my - py;
-      px = mx; py = my;
-      const targetTilt = Math.max(-28, Math.min(28, vx * 1.6 - Math.abs(vy) * 0.15));
-      tilt += (targetTilt - tilt) * 0.18;
-      // Grow with a small bounce over links, press in on click
-      targetScale = down ? 0.82 : overLink ? 1.28 : 1;
-      scale += (targetScale - scale) * 0.22;
-      arrow.style.transform = `translate3d(${mx}px, ${my}px, 0) rotate(${tilt.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-      // Ghost trail glides behind at decreasing speeds
-      let lx = mx, ly = my, la = tilt;
-      ghosts.forEach((g, i) => {
-        const k = 0.32 - i * 0.07;
-        g.x += (lx - g.x) * k; g.y += (ly - g.y) * k; g.a += (la - g.a) * k;
-        g.el.style.transform = `translate3d(${g.x.toFixed(1)}px, ${g.y.toFixed(1)}px, 0) rotate(${g.a.toFixed(2)}deg) scale(${(0.92 - i * 0.08).toFixed(2)})`;
-        lx = g.x; ly = g.y; la = g.a;
-      });
+    const loop = (now) => {
+      // Frame-rate independent easing, tuned to match the Lenis scroll glide
+      const dt = Math.min(64, now - last); last = now;
+      const k = 1 - Math.pow(1 - 0.2, dt / 16.67);
+      x += (mx - x) * k;
+      y += (my - y) * k;
+      const target = down ? 0.85 : overLink ? 1.25 : 1;
+      scale += (target - scale) * (1 - Math.pow(1 - 0.2, dt / 16.67));
+      arrow.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
