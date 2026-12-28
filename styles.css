@@ -759,3 +759,12 @@ html.cursor-visible .cursor-arrow { opacity: 1; }
 /* Over blue surfaces: white pointer */
 html.cursor-light .cursor-arrow .c-light { opacity: 1; }
 html.cursor-light .cursor-arrow svg { filter: drop-shadow(0 3px 8px rgba(0,0,0,.28)); }
+
+/* Phone: menu button at the right edge, breathing room in the hire card */
+@media (max-width: 640px) {
+  .nav__toggle { margin-left: auto; }
+  .hire { gap: 8px; padding-left: 12px; }
+  .hire__dot { width: 8px; height: 8px; }
+  .hire__text strong { font-size: 13px; }
+  .hire .btn { --pad: 8px 12px; font-size: 13px; }
+}
